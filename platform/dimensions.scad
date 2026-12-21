@@ -92,10 +92,39 @@ case3_switch_z = case3_dz + 3;
 case3_switch_w = 15;
 case3_switch_h = 10;
 
+// crimpdeq-case v4.1.0. Its own coordinates put the floor's outer face at
+// Z = 0, the load cell's bottom face 4.4 mm above it, and the switch and USB
+// on the -Y wall; on the platform it sits turned half round, so they face
+// the open +Y side like the other cases'. An octagon with flat front, rear
+// and end walls and 45 degree chamfers. Each eye's U-slot runs out through
+// the end wall; its inboard edge is a flat, through the full height of the
+// case and lid.
+case4_dz = loadcell_bottom_z - 4.4;
+case4_x_half = 43.5;
+case4_y_half = 25.25;
+case4_chamfer_k = 63.263; // |x| + |y| on the chamfers
+case4_corner_r = 1;
+case4_z_min = case4_dz;
+case4_lid_z = case4_dz + 24.65;
+case4_z_max = case4_dz + 26.25;
+case4_slot_d = eye_d + 5;
+case4_slot_inner_x = 15;
+// +Y wall openings: the switch knob's slot off to -X, closed above the knob
+// by a lid tab, and the USB cable's overmold pocket, which runs out through
+// the lid top.
+case4_switch_x = -25.95;
+case4_switch_z = case4_dz + 14.5;
+case4_switch_w = 3.6;
+case4_switch_h = 6.5;
+case4_usb_x = 0;
+case4_usb_z = case4_dz + 23.475;
+case4_usb_w = 13.65;
+case4_usb_h = 7.8;
+
 // Envelope of every supported case.
-case_x_half = max(case2_x_half, case3_x_half);
-case_y_min = min(case2_y_min, -case3_y_half);
-case_z_min = min(case2_z_min, case3_z_min);
+case_x_half = max(case2_x_half, case3_x_half, case4_x_half);
+case_y_min = min(case2_y_min, -case3_y_half, -case4_y_half);
+case_z_min = min(case2_z_min, case3_z_min, case4_z_min);
 
 // Platform rating and the printed structure's design target. The Crimpdeq is
 // rated to 1500 N; the printed lugs in its eyes limit the platform to 46 kg.
@@ -118,7 +147,7 @@ deck_z = case_z_min - case_float_gap;
 // Above the load cell the lug necks down under a flat-bottomed head that
 // holds a clip.
 u_slot_clear = is_undef(u_slot_clear) ? 1.0 : u_slot_clear;
-tongue_r = min(case2_eye_u_d, case3_slot_d) / 2 - u_slot_clear;
+tongue_r = min(case2_eye_u_d, case3_slot_d, case4_slot_d) / 2 - u_slot_clear;
 // The eye slips over the lug; a wider fit raises the eye's contact pressure.
 lug_fit = is_undef(lug_fit) ? 0.15 : lug_fit;
 lug_r = eye_bore_d / 2 - lug_fit;
@@ -132,9 +161,11 @@ lug_top_chamfer = 1;
 lug_support_relief = is_undef(lug_support_relief) ? 0.5 : lug_support_relief;
 lug_half_w_y = lug_r - lug_support_relief;
 // The tongue and the lug are cut flat on their inboard side, through their
-// full height, to clear the v2 lid battery walls and the v3 slot edge that
-// the case lowers past them; the eye only bears on the outboard side.
-lug_flat_x = max(case2_battery_wall_x + case2_battery_wall_t / 2, case3_slot_inner_x)
+// full height, to clear the v2 lid battery walls and the v3 and v4 slot
+// edges that the case lowers past them; the eye only bears on the outboard
+// side.
+lug_flat_x = max(case2_battery_wall_x + case2_battery_wall_t / 2, case3_slot_inner_x,
+    case4_slot_inner_x)
     + u_slot_clear;
 // The lug's section, summed in strips across X (u from the eye's centre,
 // outboard positive) from the inboard flat: its area, centroid, second
@@ -450,7 +481,8 @@ function phone_view_elevation_over(top_z, x_half) = atan(max(0, top_z - phone_sl
     / (-x_half - (phone_stand_x_max - phone_slot_inner_wall_x)));
 phone_view_elevation = max(phone_view_elevation_over(case2_z_max, case2_x_half),
     phone_view_elevation_over(case31_z_max, case3_facet_x(case31_facet_angle, case3_slot_d / 2)),
-    phone_view_elevation_over(case32_z_max, case3_facet_x(case32_facet_angle, case3_slot_d / 2)));
+    phone_view_elevation_over(case32_z_max, case3_facet_x(case32_facet_angle, case3_slot_d / 2)),
+    phone_view_elevation_over(case4_z_max, case4_x_half));
 // Largest phone, in its case, checked in the slot in either orientation.
 phone_probe_t = 13;
 phone_probe_l = 165;
@@ -594,8 +626,9 @@ joint_catch_travel = joint_fit
 base_front_len = base_split_x + joint_tongue_len_x - base_x_min;
 base_rear_len = base_x_max - base_split_x;
 
-// Service access to each case's switch and USB through the open +Y side.
-service_w = 30;
+// Service access to each case's switch and USB through the open +Y side,
+// with finger room beside them; v4.1.0's switch sits off to -X.
+service_x = [-31, 15];
 service_y_max = base_half_w_y + 20;
 
 // Brand engraved into both side faces of the front base half, beside the
@@ -789,17 +822,18 @@ assert(clip_access_x >= 5 && clip_tail_x >= clip_tip_x + 6 &&
     "Clips need finger room beside the fin, a tail over the load cell, and must end on it.");
 assert(lug_flat_x <= dyno_eye_x_right - lug_neck_r,
     "The flat that clears the case's slot edges must not cut the lug neck.");
-assert(clip_fin_top_z < min(case2_z_max, case31_z_max, case32_z_max) - 4 && clip_fin_top_z > lug_top_z + 4,
+assert(clip_fin_top_z < min(case2_z_max, case31_z_max, case32_z_max, case4_z_max) - 4 && clip_fin_top_z > lug_top_z + 4,
     "Clip fins must stand clear of the lug and stay below the case top.");
 assert(grip_body_x_min >= case_x_half + 1 + clip_t,
     "The grip body must stay clear of the case end.");
 assert(rest_catch_travel <= 0.6 && joint_catch_travel <= 1,
     "Dovetail flanks are too shallow to hold their parts closely.");
 assert(case_float_gap >= 1, "The case must float at least 1 mm above the deck.");
-assert(max([for (o = [[case2_usb_x, case2_usb_w], [case2_switch_x, case2_switch_w],
-                      [case3_usb_x, case3_usb_w], [case3_switch_x, case3_switch_w]])
-        abs(o[0]) + o[1] / 2]) <= service_w / 2,
-    "The service access must span each case's switch and USB openings.");
+assert(len([for (o = [[case2_usb_x, case2_usb_w], [case2_switch_x, case2_switch_w],
+                      [case3_usb_x, case3_usb_w], [case3_switch_x, case3_switch_w],
+                      [case4_usb_x, case4_usb_w], [case4_switch_x, case4_switch_w]])
+            if (o[0] - o[1] / 2 < service_x[0] + 3 || o[0] + o[1] / 2 > service_x[1] - 3) o]) == 0,
+    "The service access must span each case's switch and USB openings with 3 mm to spare.");
 assert(hangboard_pocket_depth_z == 25, "The hangboard pocket must remain 25 mm deep.");
 assert(hangboard_back_wall_t >= 6, "Hangboard pocket back wall must be at least 6 mm thick.");
 assert(hangboard_opening_w_y >= 80, "Four-finger opening must be at least 80 mm wide.");
@@ -966,7 +1000,7 @@ assert(anchor_key_bending_mpa <= allowable_printed_in_layer_mpa &&
     "The anchor key, the block round its tunnel or the tunnel roof exceeds configured stress.");
 assert(grip_tilt_drop <= grip_guide_gap_z / 2 && case_tilt_drop <= case_float_gap / 2,
     "At the rating the anchor key must keep the grip off its guide ledges and the case off the deck.");
-assert(anchor_key_x - anchor_key_w_x / 2 + key_head_x < -service_w / 2 &&
+assert(anchor_key_x - anchor_key_w_x / 2 + key_head_x < service_x[0] &&
     anchor_key_tip_y - anchor_key_travel_y - 1 > liner_well_y_max + liner_clamp_t_y
         + liner_clamp_relief_y + 3 &&
     anchor_key_bottom_z(anchor_key_bar_y_max) - anchor_key_clear_z > base_z_min + 3,

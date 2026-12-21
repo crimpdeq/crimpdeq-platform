@@ -4,10 +4,11 @@
 
 The platform prints on a Bambu Lab A1, or any printer with a 256 mm bed, in
 about 670 g of PETG. There is nothing else to buy. It holds the Crimpdeq case
-from [crimpdeq-case v3.2.0](https://github.com/crimpdeq/crimpdeq-case/tree/v3.2.0),
+from [crimpdeq-case v4.1.0](https://github.com/crimpdeq/crimpdeq-case/tree/v4.1.0),
+[v3.2.0](https://github.com/crimpdeq/crimpdeq-case/tree/v3.2.0),
 [v3.1.0](https://github.com/crimpdeq/crimpdeq-case/tree/v3.1.0),
-[v2.0.0](https://github.com/crimpdeq/crimpdeq-case/tree/v2.0.0) or any earlier
-release.
+[v2.0.0](https://github.com/crimpdeq/crimpdeq-case/tree/v2.0.0) or any release
+before v3.2.0.
 
 > [!WARNING]
 > Never load the platform above its 46 kg rating, and pull only with both
