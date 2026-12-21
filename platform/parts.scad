@@ -187,8 +187,6 @@ module anchor_key(pull = 0) {
     }
 }
 
-anchor_key_head_z_mid = (anchor_key_top_z + anchor_key_bottom_z(anchor_key_bar_y_max)) / 2;
-
 // --- Finger grip ---------------------------------------------------------
 
 module hangboard_rim_section(angle) {
