@@ -33,7 +33,8 @@ module service_probe() {
     for (c = [[case2_y_max, case2_switch_z - case2_switch_h / 2, case2_usb_z + case2_usb_h / 2],
               [case3_y_half, case3_switch_z - case3_switch_h / 2, case31_usb_z + case3_usb_h / 2],
               [case3_y_half, case3_switch_z - case3_switch_h / 2, case32_usb_z + case3_usb_h / 2],
-              [case4_y_half, case4_switch_z - case4_switch_h / 2, case4_usb_z + case4_usb_h / 2]])
+              [case40_y_half, case40_switch_z - case40_switch_h / 2, case40_usb_z + case4_usb_h / 2],
+              [case41_y_half, case41_switch_z - case41_switch_h / 2, case41_usb_z + case4_usb_h / 2]])
         translate([service_x[0], c[0] + 0.01, c[1]])
             cube([service_x[1] - service_x[0], service_y_max - c[0], c[2] + 8 - c[1]]);
 }

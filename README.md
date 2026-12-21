@@ -23,7 +23,7 @@ entirely in plastic with no hardware to buy.
   anchor block's lugs and the palm rest's wings; the base splits into two
   halves for a 256 mm bed; about 670 g of PETG.
 - **Compatibility:** [crimpdeq-case](https://github.com/crimpdeq/crimpdeq-case)
-  v4.1.0, v3.2.0, v3.1.0, v2.0.0 and any release before v3.2.0.
+  v4.1.0, v4.0.0, v3.2.0, v3.1.0, v2.0.0 and earlier.
 
 ## Documentation
 

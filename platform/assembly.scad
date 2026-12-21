@@ -29,7 +29,7 @@ opening = 55; // [25:10:85]
 /* [Show] */
 show_case = true;
 // Crimpdeq case release
-case_version = "v4.1.0"; // [v4.1.0, v3.2.0, v3.1.0, v2.0.0]
+case_version = "v4.1.0"; // [v4.1.0, v4.0.0, v3.2.0, v3.1.0, v2.0.0]
 show_internals = true;
 show_rest = true;
 // Pocket stoppers; any not in the pocket stay in their storage well

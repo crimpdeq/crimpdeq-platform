@@ -7,8 +7,8 @@
   `scripts/check-real-case.sh` is the only optional integration check
   against it.
 - `platform/crimpdeq_reference.scad` is a local fit/collision reference of
-  crimpdeq-case `v2.0.0`, `v3.1.0`, `v3.2.0` and `v4.1.0`, not a replacement enclosure
-  design; run `scripts/check-real-case.sh` against each tag.
+  crimpdeq-case `v2.0.0`, `v3.1.0`, `v3.2.0`, `v4.0.0` and `v4.1.0`, not a
+  replacement enclosure design; run `scripts/check-real-case.sh` against each tag.
 - Keep all dimensions in millimetres and forces in newtons.
 
 ## Design requirements
@@ -27,8 +27,8 @@
   stopper modules, and the phone stand, without top-level geometry.
 - `assembly.scad`: preview and STL export entry point.
 - `crimpdeq_reference.scad`: self-contained crimpdeq-case `v2.0.0`,
-  `v3.1.0`, `v3.2.0` and `v4.1.0` interface snapshots; collision probes clear them all
-  at once.
+  `v3.1.0`, `v3.2.0`, `v4.0.0` and `v4.1.0` interface snapshots; collision
+  probes clear them all at once.
 - `collision_check.scad`: individual intersection probes selected by `mode`.
 - `fonts/`: the bundled Inter Bold used by the brand engraving, with its
   OFL license.
