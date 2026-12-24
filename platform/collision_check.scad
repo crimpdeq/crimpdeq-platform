@@ -442,7 +442,7 @@ if (mode == "anchor_case") {
         }
     }
 } else if (mode == "liner_stored") {
-    // Clear of everything but the clamp pad, which presses on it.
+    // Clear of everything but the clamp pad and the hook, which press on it.
     intersection() {
         lifted() stored_liner();
         union() {
@@ -451,24 +451,37 @@ if (mode == "anchor_case") {
                 translate([liner_well_center_x - liner_clamp_pad_len_x / 2 - 0.01,
                            liner_well_y_max - liner_clamp_pad_y - 0.1, liner_well_z_min - 0.1])
                     cube([liner_clamp_pad_len_x + 0.02, liner_clamp_pad_y + 0.095,
-                          deck_z - liner_well_z_min + 0.2]);
+                          liner_hook_top_z - liner_well_z_min + 0.2]);
             }
             base_rear(); anchor_block(); finger_grip(); eye_clips(); crimpdeq_cases_reference();
             palm_rest(-rest_adjust_range); index_key(-rest_adjust_range);
         }
     }
 } else if (mode == "liner_clamped") {
-    // The pad presses on the top piece of every stack that is stored: each
-    // spacer alone (0-1), both spacers (2), and all three pieces (3). The cap
-    // is only stored on the spacers, its ridge above the deck.
-    stored_sets = [[0], [1], [0, 1], [0, 1, 2]];
-    assert(test_position < len(stored_sets), "Liner clamp index must be 0-3.");
+    // The pad presses on the top piece of every stack of spacers: each alone
+    // (0-1) and both (2).
+    stored_sets = [[0], [1], [0, 1]];
+    assert(test_position < len(stored_sets), "Liner clamp index must be 0-2.");
     pieces = stored_sets[test_position];
     top = len(pieces) - 1;
     intersection() {
         liner_clamp_pad();
         liner_well_transform()
             translate([0, 0, liner_piece_z(pieces, top)]) liner_piece(pieces[top]);
+    }
+} else if (mode == "liner_hooked") {
+    // The hook presses on the seated cap (0) and, sprung back by its preload,
+    // still overlaps the ridge lifted level with the hook's apex (1).
+    assert(test_position < 2, "Liner hook index must be 0-1.");
+    intersection() {
+        translate([0, test_position * liner_hook_preload, 0]) liner_hook();
+        lifted(test_position * liner_hook_engage) stored_liner();
+    }
+} else if (mode == "liner_hook_opens") {
+    // Sprung back within its relief, the hook lets the cap's ridge past.
+    intersection() {
+        translate([0, liner_hook_relief_y - 0.1, 0]) liner_hook();
+        lifted(liner_hook_engage) stored_liner();
     }
 } else if (mode == "liner_reach") {
     // A fingertip in each end notch reaches down to the well floor, beside

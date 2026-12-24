@@ -101,11 +101,15 @@ the others. Turn every piece end over end to switch hands.
 Store the stoppers in the well beyond the anchor block, tabs at the ends.
 Pressed in together, the stack clicks under a ridge in the well's wall
 nearer the anchor block and stays put when the platform is carried; lift it
-out by the tabs. A single stopper in the well is not held. Store the liner
-pieces stacked as in the pocket, cap on top, in the well beside the case,
-flat face toward the case. A sprung wall clamps them, alone or stacked, so
-they stay put when the platform is carried. To lift them out, pinch them by
-their ends through the finger notches at both ends of the well.
+out by the tabs. A single stopper in the well is not held.
+
+Store the liner pieces stacked as in the pocket, cap on top, in the well
+beside the case, flat face toward the case, their ends clear of the finger
+notches at both ends of the well. A sprung wall clamps the spacers, alone or
+stacked. Press the cap down on both spacers until the hook at the middle of
+the well clicks over the ridge along its back, so the stack stays put when
+the platform is carried. To lift the pieces out, pinch them by their ends
+through the notches and pull up.
 
 ![Phone in its slot](../images/phone.png)
 

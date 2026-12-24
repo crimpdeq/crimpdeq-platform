@@ -436,10 +436,10 @@ stopper_snap_z = stopper_well_z_min + stopper_stack_h + stopper_snap_gap_z;
 // turned so their length runs along X. The full stack stands
 // liner_well_proud_z above the deck. A finger notch at each end, down to the
 // well floor and open through the base's side face, lets the fingers pinch
-// any piece or partial stack by its end faces. A snap ridge cannot hold
-// every partial stack, so the well's +Y wall is a leaf spanning along X over
-// a bridged gap; a pad on it, over the full well depth, clamps every stored
-// piece's flat back against the outer wall, which takes its thickest step.
+// any piece or partial stack by its end faces. The well's +Y wall is two
+// leaves spanning along X over bridged gaps, so the spacers cannot hold the
+// spring off the cap. A pad on the lower one clamps the spacers' flat backs
+// against the outer wall, which takes their thickest step.
 liner_well_clearance = 0.5;
 liner_well_notch_x = 14;
 liner_well_notch_y_max = -45.5;
@@ -456,9 +456,25 @@ liner_clamp_pad_len_x = 40;
 liner_clamp_len_x = is_undef(liner_clamp_len_x) ? 50 : liner_clamp_len_x;
 liner_clamp_t_y = 1.6;
 liner_clamp_gap_z = 1;
+liner_clamp_top_z = liner_well_z_min + stopper_stack_h;
 // The wall behind the relief stops the leaf just past the clamp's travel.
 liner_clamp_relief_y = liner_clamp_interference + 0.3;
 liner_clamp_strain = 12 * liner_clamp_relief_y * liner_clamp_t_y / pow(liner_clamp_len_x, 2);
+// The cap is only stored on both spacers, so its ridge always sits at the
+// same height, just above the deck. A 45-degree hook on the upper leaf,
+// standing above the deck, clicks over the ridge, overlaps it by
+// liner_hook_engage and, still sprung back by liner_hook_preload, presses the
+// cap down and against the outer wall.
+liner_hook_engage = is_undef(liner_hook_engage) ? 0.5 : liner_hook_engage;
+liner_hook_preload = 0.2;
+liner_hook_y = 2 * liner_well_clearance - liner_catch + liner_hook_engage + liner_hook_preload;
+liner_hook_len_x = 10;
+// The hook's underside where it meets the leaf.
+liner_hook_z = liner_clamp_top_z + liner_cap_h / 2 + liner_hook_engage - liner_hook_y;
+liner_hook_top_z = liner_hook_z + 2 * liner_hook_y;
+// The wall behind the relief stops the leaf just past the hook's travel.
+liner_hook_relief_y = liner_hook_engage + liner_hook_preload + 0.3;
+liner_hook_strain = 12 * liner_hook_relief_y * liner_clamp_t_y / pow(liner_clamp_len_x, 2);
 // The thickest step, which bears on the outer wall.
 liner_thick_finger = search(0, liner_finger_steps)[0];
 
@@ -999,10 +1015,15 @@ assert(liner_clamp_interference >= 0.2 && liner_clamp_interference <= 0.5 &&
     liner_clamp_pad_len_x <= liner_clamp_len_x - 6 &&
     liner_clamp_len_x <= liner_well_x_max - liner_well_x_min - 10 &&
     abs(liner_finger_y(liner_thick_finger)) + liner_finger_w_y / 2 <= liner_clamp_pad_len_x / 2 &&
-    liner_well_y_max + liner_clamp_t_y + liner_clamp_relief_y
-        <= min(stopper_tab_slot_y_min, case_y_min) - 2 &&
-    liner_well_proud_z + liner_clamp_pad_y + 2 <= liner_cap_h,
-    "The liner well's clamp must press lightly within its strain limit, span the thickest step either way round, keep a wall to the stopper well, and grip the top piece of a full stack.");
+    liner_clamp_pad_y + 2 <= min(stopper_t_list),
+    "The liner well's clamp must press lightly within its strain limit, span the thickest step either way round, and grip the top spacer.");
+assert(liner_hook_engage >= 0.3 && liner_hook_engage + 0.1 <= liner_catch &&
+    liner_hook_strain <= allowable_flex_strain &&
+    liner_hook_z >= deck_z && liner_hook_top_z <= deck_z + liner_well_proud_z - 1 &&
+    deck_z - liner_clamp_top_z - liner_clamp_gap_z >= 2.5 &&
+    liner_well_y_max + liner_clamp_t_y + max(liner_clamp_relief_y, liner_hook_relief_y)
+        <= min(stopper_tab_slot_y_min, case_y_min) - 2,
+    "The liner well's hook must catch the cap's ridge above the deck and below the cap's top, flex within its strain limit, and keep a wall to the stopper well.");
 assert(liner_well_notch_x >= 12 && liner_well_notch_y_max - (-base_half_w_y) >= 15 &&
     liner_well_notch_y_max > liner_well_y_max &&
     liner_well_notch_y_max <= stopper_tab_slot_y_min - 3 &&
@@ -1021,7 +1042,7 @@ assert(grip_tilt_drop <= grip_guide_gap_z / 2 && case_tilt_drop <= case_float_ga
     "At the rating the anchor key must keep the grip off its guide ledges and the case off the deck.");
 assert(anchor_key_head_z_mid + key_head_h / 2 < service_z_min &&
     anchor_key_tip_y - anchor_key_travel_y - 1 > liner_well_y_max + liner_clamp_t_y
-        + liner_clamp_relief_y + 3 &&
+        + max(liner_clamp_relief_y, liner_hook_relief_y) + 3 &&
     anchor_key_bottom_z(anchor_key_bar_y_max) - anchor_key_clear_z > base_z_min + 3,
     "The anchor key must stay clear of the service access and the liner well, and keep a floor under its tunnel.");
 assert(heel_press_n >= 40 && heel_press_n <= 100,

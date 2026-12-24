@@ -64,6 +64,9 @@ checks=(
     "stopper_stored_retained nonempty"
     "liner_stored empty"
     "liner_stored_seated nonempty"
+    "liner_hooked_0 nonempty"
+    "liner_hooked_1 nonempty"
+    "liner_hook_opens empty"
     "liner_reach empty"
 )
 for index in {0..6}; do
@@ -94,7 +97,7 @@ for index in {0..1}; do
     checks+=("finger_entry_${index} empty")
     checks+=("liner_retained_${index} nonempty")
 done
-for index in {0..3}; do
+for index in {0..2}; do
     checks+=("liner_clamped_${index} nonempty")
 done
 
@@ -119,7 +122,7 @@ check_mode() {
     local status_file="$tmp_dir/${mode}.status"
     local error_file="$tmp_dir/${mode}.error"
     local result log_text exit_code=0 scad_mode="$mode" test_position=0
-    if [[ "$mode" =~ ^(grip_guide_support|tab_seated|lug_bearing|clip_clamp|clip_retained|clip_path|rest_position|rest_locked|key_turned_over|key_retained|stopper_pocket|stopper_seated|stopper_located|stopper_stack_pocket|stopper_stack_contact|stopper_stack_located|stopper_tab_proud|stopper_finger_width|finger_entry|liner_clamped|liner_retained|liner_pocket|liner_seated|liner_located)_([0-8])$ ]]; then
+    if [[ "$mode" =~ ^(grip_guide_support|tab_seated|lug_bearing|clip_clamp|clip_retained|clip_path|rest_position|rest_locked|key_turned_over|key_retained|stopper_pocket|stopper_seated|stopper_located|stopper_stack_pocket|stopper_stack_contact|stopper_stack_located|stopper_tab_proud|stopper_finger_width|finger_entry|liner_clamped|liner_hooked|liner_retained|liner_pocket|liner_seated|liner_located)_([0-8])$ ]]; then
         scad_mode="${BASH_REMATCH[1]}"
         test_position="${BASH_REMATCH[2]}"
     fi
@@ -260,6 +263,8 @@ invalid_parameters=(
     'stopper_leaf_len_y=30'
     'liner_clamp_interference=0.1'
     'liner_clamp_len_x=30'
+    'liner_hook_engage=0.2'
+    'liner_hook_engage=0.8'
     'hangboard_finger_room_x=17'
     'liner_t_min=1'
     'liner_finger_steps=[3,1,2,7]'

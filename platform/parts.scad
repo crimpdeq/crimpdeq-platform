@@ -456,29 +456,47 @@ module liner_well_cut() {
     liner_well_notches();
 }
 
-module liner_clamp_cut() {
-    // Relief behind the clamp leaf and the bridged gap under it, open to the
-    // well.
+module liner_leaf_cut(z_min, z_max, relief) {
+    // Relief behind a leaf in the well's +Y wall and the bridged gap under
+    // it, open to the well.
     y0 = liner_well_y_max;
     translate([liner_well_center_x - liner_clamp_len_x / 2, 0, 0])
         difference() {
-            translate([0, y0 - 0.01, liner_well_z_min - liner_clamp_gap_z])
-                cube([liner_clamp_len_x, liner_clamp_t_y + liner_clamp_relief_y + 0.01,
-                      deck_z - liner_well_z_min + liner_clamp_gap_z + 0.1]);
-            translate([-1, y0 - 1, liner_well_z_min])
-                cube([liner_clamp_len_x + 2, liner_clamp_t_y + 1, deck_z - liner_well_z_min + 1]);
+            translate([0, y0 - 0.01, z_min - liner_clamp_gap_z])
+                cube([liner_clamp_len_x, liner_clamp_t_y + relief + 0.01,
+                      z_max - z_min + liner_clamp_gap_z]);
+            translate([-1, y0 - 1, z_min])
+                cube([liner_clamp_len_x + 2, liner_clamp_t_y + 1, z_max - z_min + 1]);
         }
 }
 
+module liner_leaves_cut() {
+    // The lower leaf clamps the spacers; the upper one hooks the cap.
+    liner_leaf_cut(liner_well_z_min, liner_clamp_top_z, liner_clamp_relief_y);
+    liner_leaf_cut(liner_clamp_top_z + liner_clamp_gap_z, deck_z + 0.1, liner_hook_relief_y);
+}
+
 module liner_clamp_pad() {
-    // On the leaf's well face, from the well floor to a 45-degree lead-in at
-    // the deck.
+    // On the lower leaf's well face, from the well floor to a 45-degree
+    // lead-in at its top.
     y0 = liner_well_y_max + 0.01;
     p = liner_clamp_pad_y;
     along_x(liner_well_center_x - liner_clamp_pad_len_x / 2,
             liner_well_center_x + liner_clamp_pad_len_x / 2)
         polygon([[y0, liner_well_z_min], [y0 - p, liner_well_z_min],
-                 [y0 - p, deck_z - p], [y0, deck_z]]);
+                 [y0 - p, liner_clamp_top_z - p], [y0, liner_clamp_top_z]]);
+}
+
+module liner_hook() {
+    // On the upper leaf, over the cap's ridge: a 45-degree lead-in on top and
+    // a 45-degree catch underneath.
+    y0 = liner_well_y_max;
+    h = liner_hook_y;
+    along_x(liner_well_center_x - liner_hook_len_x / 2,
+            liner_well_center_x + liner_hook_len_x / 2)
+        polygon([[y0, deck_z - 1], [y0, liner_hook_z], [y0 - h, liner_hook_z + h],
+                 [y0, liner_hook_top_z], [y0 + liner_clamp_t_y, liner_hook_top_z],
+                 [y0 + liner_clamp_t_y, deck_z - 1]]);
 }
 
 module liner_well_notches() {
@@ -681,12 +699,13 @@ module base_front() {
         stopper_well_cut();
         stopper_leaf_cut();
         liner_well_cut();
-        liner_clamp_cut();
+        liner_leaves_cut();
         phone_slot_cut();
         brand_engravings();
     }
     stopper_snap_ridge();
     liner_clamp_pad();
+    liner_hook();
 }
 
 module base_rear() {
