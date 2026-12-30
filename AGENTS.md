@@ -8,7 +8,8 @@
   against it.
 - `platform/crimpdeq_reference.scad` is a local fit/collision reference of
   crimpdeq-case `v2.0.0`, `v3.1.0`, `v3.2.0`, `v4.0.0` and `v4.1.0`, not a
-  replacement enclosure design; run `scripts/check-real-case.sh` against each tag.
+  replacement enclosure design; run `scripts/check-case-releases.sh`
+  against them all.
 - Keep all dimensions in millimetres and forces in newtons.
 
 ## Design requirements
@@ -41,6 +42,8 @@ repository root:
   `check-collisions.sh`.
 - `check-real-case.sh`: optional clearance check against the sibling
   `crimpdeq-case` source.
+- `check-case-releases.sh`: runs `check-real-case.sh` against every supported
+  crimpdeq-case release, which it lists and clones; used by CI.
 - `export-parts.sh`: exports every printable part; used by the release
   workflow.
 - `export-bambu-project.py`: builds and slice-checks the two-plate Bambu

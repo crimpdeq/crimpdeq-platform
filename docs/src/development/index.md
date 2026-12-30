@@ -34,8 +34,10 @@ It checks the parts for collisions and required contacts, confirms that each
 exported STL has the expected number of bodies, and that unsafe parameters
 are rejected. `scripts/check-real-case.sh` runs the same fit checks against the real
 [crimpdeq-case](https://github.com/crimpdeq/crimpdeq-case) source of any
-release; set `CRIMPDEQ_CASE_DIR` to its `case/` directory. CI runs both on
-every pull request, the real-case check against each supported release.
+release; set `CRIMPDEQ_CASE_DIR` to its `case/` directory.
+`scripts/check-case-releases.sh` runs it against every supported release. CI
+runs the collision checks and the check against every release on each pull
+request.
 
 ## Book
 
