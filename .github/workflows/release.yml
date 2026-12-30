@@ -42,11 +42,15 @@ jobs:
             - name: Build Bambu Studio project
               run: python3 scripts/export-bambu-project.py --output artifacts/crimpdeq-platform.3mf
 
+            - name: Include license notices
+              run: cp LICENSE artifacts/
+
             - name: Upload platform release files
               uses: actions/upload-artifact@v6
               with:
                   name: release-platform-files
                   path: |
+                      artifacts/LICENSE
                       artifacts/*.stl
                       artifacts/*.3mf
                   if-no-files-found: error
@@ -70,6 +74,7 @@ jobs:
 
             - name: Verify release assets exist
               run: |
+                  test -s release-assets/platform/LICENSE
                   for part in base_front base_rear anchor grip clips key rest stoppers liner; do
                       test -f "release-assets/platform/crimpdeq-platform-${part}.stl"
                   done

@@ -18,3 +18,14 @@ validating the model.
 
 All illustrations are rendered from the project's OpenSCAD model, so they
 match the exported parts.
+
+## Licenses
+
+You can print the platform yourself or pay a shop to print it for your
+non-commercial personal, educational or research use. Sales require written
+permission under the [hardware license](https://github.com/crimpdeq/crimpdeq-platform/blob/main/LICENSE).
+
+Original Crimpdeq documentation and illustrations are licensed under
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Credit Crimpdeq, indicate changes and share
+adaptations under the same license for non-commercial use. Third-party
+material retains its own terms.
