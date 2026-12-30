@@ -11,11 +11,18 @@ inputs:
 runs:
     using: composite
     steps:
-        - name: Cache the AppImage
+        - name: Identify the Ubuntu release
+          id: os
+          shell: bash
+          run: |
+              . /etc/os-release
+              echo "release=$VERSION_ID" >>"$GITHUB_OUTPUT"
+
+        - name: Cache the AppImage and host libraries
           uses: actions/cache@v6
           with:
               path: ${{ runner.temp }}/openscad-appimage
-              key: openscad-${{ inputs.version }}-x86_64
+              key: openscad-${{ inputs.version }}-x86_64-ubuntu${{ steps.os.outputs.release }}
 
         - name: Install OpenSCAD
           shell: bash
@@ -35,13 +42,26 @@ runs:
               cd "$RUNNER_TEMP"
               "$appimage" --appimage-extract >/dev/null
 
-              # AppImages leave the OpenGL/EGL libraries to the host.
-              sudo apt-get update -q
-              sudo apt-get install -y -q --no-install-recommends \
-                  libegl1 libgl1 libopengl0
+              root="$RUNNER_TEMP/squashfs-root"
+
+              # AppImages leave the OpenGL/EGL libraries to the host, and the
+              # runner image lacks these two. Cache the packages and unpack
+              # them into the AppImage: an `apt-get install` on every run took
+              # longer than the rest of this action.
+              if ! compgen -G "$APPIMAGE_DIR/*.deb" >/dev/null; then
+                  cd "$APPIMAGE_DIR"
+                  apt-get download libegl1 libopengl0 || {
+                      sudo apt-get update -q
+                      apt-get download libegl1 libopengl0
+                  }
+              fi
+              host_libs="$RUNNER_TEMP/openscad-host-libs"
+              for deb in "$APPIMAGE_DIR"/*.deb; do
+                  dpkg -x "$deb" "$host_libs"
+              done
+              cp -P "$host_libs"/usr/lib/x86_64-linux-gnu/*.so.* "$root/usr/lib/"
 
               # Name every library still missing, not just the first one.
-              root="$RUNNER_TEMP/squashfs-root"
               libdirs="$(find "$root" -name '*.so*' -printf '%h\n' | sort -u | paste -sd:)"
               missing="$(LD_LIBRARY_PATH="$libdirs" ldd "$root/usr/bin/openscad" \
                   | grep 'not found' || true)"
